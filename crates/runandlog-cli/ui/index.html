@@ -38,7 +38,36 @@
     <dialog id="password" class="password">
       <form id="password-form">
         <label id="password-prompt" for="password-input"></label>
-        <input id="password-input" type="password" autocomplete="off" spellcheck="false" />
+        <div class="password-field">
+          <!-- autocapitalize / autocorrect matter once the field is revealed: as
+               plain text the webview would otherwise "fix" what is typed. -->
+          <input
+            id="password-input"
+            type="password"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+          />
+          <button
+            id="password-reveal"
+            class="password-reveal"
+            type="button"
+            title="Show password"
+            aria-label="Show password"
+            aria-pressed="false"
+          >
+            <svg class="eye" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <svg class="eye-off" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="M4 4l16 16" />
+            </svg>
+          </button>
+        </div>
         <div class="password-actions">
           <button id="password-decline" type="button">Cancel</button>
           <button id="password-send" type="submit">Send</button>

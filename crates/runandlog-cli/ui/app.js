@@ -21,6 +21,7 @@ const passwordDialog = document.getElementById('password')
 const passwordForm = document.getElementById('password-form')
 const passwordPrompt = document.getElementById('password-prompt')
 const passwordInput = document.getElementById('password-input')
+const passwordReveal = document.getElementById('password-reveal')
 const passwordDecline = document.getElementById('password-decline')
 const findBar = document.getElementById('find')
 const findInput = document.getElementById('find-input')
@@ -90,12 +91,56 @@ let subscribed = true
  */
 let passwordId = null
 
+/**
+ * Counts everything that makes a caret position remembered earlier out of date:
+ * typing, a caret move, a press in the field, a new prompt, the dialog closing.
+ * A number rather than a copy of the field's text, so that no closure holds the
+ * password after the field has been emptied.
+ */
+let passwordTouches = 0
+
+/**
+ * Shows the typed password as plain text, or hides it again.
+ *
+ * Only the input's type changes; the value and the caret stay where they were.
+ * The caret is put back by hand, twice. A webview rebuilds the field's editor
+ * when the type changes and is free to drop the selection as it does: Chromium
+ * keeps it through the assignment and then resets it to 0 at the next layout,
+ * which is after this function has returned. So it is restored once here, for
+ * an engine that drops it at once, and once in the next frame, for one that
+ * drops it late -- unless the user has touched the field by then, in which case
+ * where they put the caret is what counts.
+ */
+function setPasswordRevealed(revealed) {
+  const type = revealed ? 'text' : 'password'
+  if (passwordInput.type !== type) {
+    const { selectionStart, selectionEnd, selectionDirection } = passwordInput
+    passwordInput.type = type
+    passwordInput.setSelectionRange(selectionStart, selectionEnd, selectionDirection)
+    const touches = ++passwordTouches
+    requestAnimationFrame(() => {
+      if (passwordTouches === touches) {
+        passwordInput.setSelectionRange(selectionStart, selectionEnd, selectionDirection)
+      }
+    })
+  }
+  // The name stays "Show password" and `aria-pressed` says whether it is shown:
+  // a name that flipped as well would be read out as "Hide password, pressed".
+  // The tooltip is for the pointer and names what a click does next.
+  passwordReveal.setAttribute('aria-pressed', String(revealed))
+  passwordReveal.title = revealed ? 'Hide password' : 'Show password'
+}
+
 /** Shows a command's request for a password. */
 function askPassword({ id, prompt }) {
   passwordId = id
   passwordPrompt.textContent =
     running === null ? prompt : `Cell ${running + 1} asks: ${prompt}`
   passwordInput.value = ''
+  passwordTouches += 1
+  // Every request starts hidden, including one that replaces a prompt still on
+  // screen: revealing is a choice made for one password, not a setting.
+  setPasswordRevealed(false)
   if (!passwordDialog.open) {
     passwordDialog.showModal()
   }
@@ -128,6 +173,8 @@ async function answerPassword(answer) {
 function dismissPassword() {
   passwordId = null
   passwordInput.value = ''
+  passwordTouches += 1
+  setPasswordRevealed(false)
   if (passwordDialog.open) {
     passwordDialog.close()
   }
@@ -1258,6 +1305,17 @@ passwordForm.addEventListener('submit', (event) => {
   answerPassword(passwordInput.value)
 })
 passwordDecline.addEventListener('click', () => answerPassword(null))
+// A mouse press on the eye must not take the focus out of the field: the user is
+// in the middle of typing. Reached with Tab, the button keeps the focus as usual.
+passwordReveal.addEventListener('mousedown', (event) => event.preventDefault())
+passwordReveal.addEventListener('click', () => {
+  setPasswordRevealed(passwordInput.type === 'password')
+})
+for (const type of ['input', 'keydown', 'pointerdown']) {
+  passwordInput.addEventListener(type, () => {
+    passwordTouches += 1
+  })
+}
 // Escape closes a modal dialog on its own; the command still needs its answer.
 passwordDialog.addEventListener('cancel', (event) => {
   event.preventDefault()

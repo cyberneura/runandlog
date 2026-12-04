@@ -165,6 +165,15 @@ The one exception is `結果:`, accepted by `parse::is_designation_head`. It is 
     `abandon_passwords` ran between registration and display, the registration would be gone but the dialog alone would appear under the next cell. The GUI
     front end closes the dialog on `finished` and in the finally of `runCell` / `runAll`.
     The GUI assigns ids to requests so that a late answer to a finished request does not hit the next one.
+  - **The GUI dialog has an eye button that shows the typed password** (CYBERNEURA-DEV-1475, `setPasswordRevealed`
+    in `ui/app.js`). It only switches the input between `type="password"` and `type="text"`; nothing is sent
+    or stored. **Every request starts hidden** (`askPassword` and `dismissPassword` both reset it), so a
+    reveal chosen for one password never carries over to the next prompt. A mouse press on the button does
+    not take focus from the field (`mousedown` is prevented); the caret is restored by hand after the type
+    change, synchronously and again in the next frame (Chromium resets the selection to 0 at the layout after the
+    change, measured with real mouse input over CDP; a script-only `click()` does not reproduce it). The late restore is skipped once
+    the field has been touched (`passwordTouches`: typing, a key, a press, a new prompt), and it remembers a counter, not
+    the password. The button's accessible name stays "Show password"; `aria-pressed` carries the state. The TUI has no such toggle on purpose: it would put the password into the terminal's scrollback.
   - **Requests carry a run number, and only those of the run in progress are answered** (two Codex review findings).
     `Session::start_run()`, through a run hook (`Askpass::hook`), adds
     `RUNANDLOG_ASKPASS_RUN=<n>` to the environment for each run, and the helper sends it as one line before the prompt.

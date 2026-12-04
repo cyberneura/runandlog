@@ -74,7 +74,9 @@ What such programs can use instead is an *askpass* helper, and runandlog provide
 one. When a command asks through it, the question is put to you wherever you are
 running runandlog: on the terminal (non-interactive runs), in the status line (TUI),
 or in a dialog (desktop app). Your answer goes to the command and nowhere else --
-it is not part of the output and is never written to the Markdown.
+it is not part of the output and is never written to the Markdown. In the desktop
+app's dialog, the eye button next to the field shows what you have typed; every
+new prompt starts hidden again.
 
 | Program | How to write the cell |
 |---|---|
