@@ -563,13 +563,49 @@ pre {
   overflow-wrap: anywhere;
 }
 
+/* The field and the eye that reveals it share one row; the field takes what the
+   button leaves. */
+.password-field {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
 .password input {
+  flex: 1;
+  /* A flex item will not shrink below its intrinsic width without this. */
+  min-width: 0;
   padding: 6px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
   color: var(--fg);
   font: inherit;
+}
+
+.password-reveal {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+}
+
+.password-reveal svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The icon shows what a press will do next: an open eye while the password is
+   hidden, a struck-through one while it is shown. */
+.password-reveal .eye-off,
+.password-reveal[aria-pressed='true'] .eye {
+  display: none;
+}
+
+.password-reveal[aria-pressed='true'] .eye-off {
+  display: block;
 }
 
 .password-actions {
