@@ -10,6 +10,23 @@ command, the person runs it, and the agent reads the result. Run and Log keeps
 that exchange inside a single file. Like an IPython notebook, command cells and
 their results sit next to each other -- except the document stays plain Markdown.
 
+![Opening a Markdown file in the terminal, running the cells one by one, watching the output of a running test, and answering a password prompt](docs/images/demo.gif)
+
+## What it can do
+
+**[See every feature with screenshots →](docs/features.md)**
+
+- **Results in the same file.** Each `shell` block gets a result block under it with the exit status, the time and
+  the output. Running it again replaces the old result.
+- **Terminal view and window.** Read the notes and tables written for each command, and run cells one by one or all
+  in order, in the terminal (`runandlog file.md`) or in a window (`--gui`, macOS).
+- **Live output.** The output is shown while the command runs.
+- **Long output in a file.** Over 50 lines goes to a separate file, linked from the Markdown.
+- **Password prompts.** `sudo -A`, `ssh` and `git` over HTTPS can ask for a password; it goes to the command only
+  and is never written to the file.
+- **Stop and time limits.** Ctrl-C or Stop keeps what was printed so far; `--timeout` stops a cell that runs too long.
+- **For scripts and agents.** `--list`, `--run N` and `--run-all` use the same cell numbers as the result blocks.
+
 ## Install
 
 From a checkout:
